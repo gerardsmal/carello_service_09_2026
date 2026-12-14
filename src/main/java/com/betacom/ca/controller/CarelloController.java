@@ -43,7 +43,12 @@ public class CarelloController {
 	public ResponseEntity<Object> list(@AuthenticationPrincipal(expression = "claims['userId']") Long id) throws Exception{
 		return ResponseEntity.ok(carS.getCarelloUtente(id.intValue()));
 	}
-	
+
+	@GetMapping("/user/getSize")
+	public ResponseEntity<Object> getSize(@AuthenticationPrincipal(expression = "claims['userId']") Long id) throws Exception{
+		return ResponseEntity.ok(carS.getCarelloInfos(id.intValue()));
+	}
+
 	@PatchMapping("/user/updateRiga")
 	public ResponseEntity<ResponseDTO> updateRiga(
 			@AuthenticationPrincipal(expression = "claims['userId']") Long id,

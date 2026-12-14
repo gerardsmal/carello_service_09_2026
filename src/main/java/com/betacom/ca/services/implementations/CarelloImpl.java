@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.betacom.ca.dto.input.CarelloReq;
 import com.betacom.ca.dto.output.CarelloDTO;
 import com.betacom.ca.dto.output.CarelloDetaglioDTO;
+import com.betacom.ca.dto.output.CarelloInfosDTO;
 import com.betacom.ca.dto.output.UtenteDTO;
 import com.betacom.ca.dto.output.VeicoloDTO;
 import com.betacom.ca.enums.StatoCarello;
@@ -175,5 +176,18 @@ public class CarelloImpl implements ICarelloServices{
 
 			    })
 			    .toList();
+	}
+	@Override
+	public CarelloInfosDTO getCarelloInfos(Integer utenteID) throws Exception {
+		log.debug("getCarelloInfos {}" ,utenteID);
+		
+		CarelloInfosDTO dto = new CarelloInfosDTO();
+		if (carelloR.existsByUserId(utenteID)){
+			Carello car = getCarello(utenteID);
+			dto.setSize(car.getRigaCarello().size());
+		} else {
+			dto.setSize(0);
+		}
+		return dto;
 	}
 }
