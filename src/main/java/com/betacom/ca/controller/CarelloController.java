@@ -10,11 +10,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.betacom.ca.dto.input.CarelloReq;
 import com.betacom.ca.dto.input.ValidationGroups;
 import com.betacom.ca.dto.output.ResponseDTO;
+import com.betacom.ca.enums.StatoCarello;
 import com.betacom.ca.services.interfaces.ICarelloServices;
 import com.betacom.ca.services.interfaces.IMessageServices;
 
@@ -66,6 +68,26 @@ public class CarelloController {
 		ResponseDTO r = new ResponseDTO();
 		carS.deleteRiga(id.intValue(),idRiga);
 		r.setMsg(msgS.get("rest_deleted"));
+		return ResponseEntity.ok(r);
+	}
+
+	@PatchMapping("/user/setStatus")
+	public ResponseEntity<ResponseDTO> updateRiga(
+			@AuthenticationPrincipal(expression = "claims['userId']") Long id,
+			@RequestParam StatoCarello stato) throws Exception {
+		ResponseDTO r = new ResponseDTO();
+		carS.setStatus(id.intValue(), stato);
+		r.setMsg(msgS.get("rest_updated"));
+		return ResponseEntity.ok(r);
+	}
+
+	@PatchMapping("/user/unlock")
+	public ResponseEntity<ResponseDTO> unlock(
+			@AuthenticationPrincipal(expression = "claims['userId']") Long id,
+			@RequestParam Boolean detailsDelete) throws Exception {
+		ResponseDTO r = new ResponseDTO();
+		carS.unlock(id.intValue(), detailsDelete);
+		r.setMsg(msgS.get("rest_updated"));
 		return ResponseEntity.ok(r);
 	}
 
