@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.betacom.ca.dto.input.CarelloReq;
+import com.betacom.ca.dto.input.LockReq;
 import com.betacom.ca.dto.output.CarelloDTO;
 import com.betacom.ca.dto.output.CarelloDetaglioDTO;
 import com.betacom.ca.dto.output.CarelloInfosDTO;
@@ -193,8 +194,8 @@ public class CarelloImpl implements ICarelloServices{
 	
 	@Transactional
 	@Override
-	public void setStatus(Integer utenteID, StatoCarello state) throws Exception {
-		log.debug("setStatus {} / {}" ,utenteID, state.toString());
+	public void setStatus(Integer utenteID, LockReq req) throws Exception {
+		log.debug("setStatus {} / {}" ,utenteID, req);
 		if (!carelloR.existsByUserId(utenteID)){
 			throw new AcademyException("carello_empty_order");
 		}
@@ -202,32 +203,40 @@ public class CarelloImpl implements ICarelloServices{
 		if (carello.getRigaCarello().isEmpty()) {
 			throw new AcademyException("carello_empty_order");
 		}
+		if ("cntrl".equalsIgnoreCase(req.getOper())) {
+			if (carello.getStato() != req.getStato())
+				throw new AcademyException("carello_stato_invalid");
+			return;
+		}
+
 		/*
 		 * block carello
 		 */
-		if (state ==  StatoCarello.IN_ELABORAZIONE) {
+		if (req.getStato() ==  StatoCarello.IN_ELABORAZIONE) {
 			if (carello.getStato() != StatoCarello.ATTIVO)
 				throw new AcademyException("carello_not_available");
 		}
-		if (state ==  StatoCarello.ORDINE) {
+		if (req.getStato() ==  StatoCarello.ORDINE) {
 			if (carello.getStato() != StatoCarello.IN_ELABORAZIONE)
 				throw new AcademyException("carello_not_available");
 		}
-		carello.setStato(state);
+		carello.setStato(req.getStato());
 		carelloR.save(carello);
 	}
 
 	@Transactional
 	@Override
-	public void unlock(Integer utenteID, Boolean deleteLines) throws Exception {
-		log.debug("unlock {} / {}" ,utenteID, deleteLines);
+	public void unlock(Integer utenteID, LockReq req) throws Exception {
+		log.debug("unlock {} / {}" ,utenteID, req);
 		Carello carello = getCarello(utenteID);
-		if (deleteLines) {
+		if (req.getDetailsDelete()) {
 			log.debug("remove details");
+			carello.getRigaCarello().clear();
 		}
 		carello.setStato(StatoCarello.ATTIVO);
 		carelloR.save(carello);
 		
 	}
+	
 	
 }

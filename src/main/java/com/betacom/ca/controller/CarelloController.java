@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.betacom.ca.dto.input.CarelloReq;
+import com.betacom.ca.dto.input.LockReq;
 import com.betacom.ca.dto.input.ValidationGroups;
 import com.betacom.ca.dto.output.ResponseDTO;
 import com.betacom.ca.enums.StatoCarello;
@@ -74,9 +75,9 @@ public class CarelloController {
 	@PatchMapping("/user/setStatus")
 	public ResponseEntity<ResponseDTO> updateRiga(
 			@AuthenticationPrincipal(expression = "claims['userId']") Long id,
-			@RequestParam StatoCarello stato) throws Exception {
+			@RequestBody(required = true)  LockReq req) throws Exception {
 		ResponseDTO r = new ResponseDTO();
-		carS.setStatus(id.intValue(), stato);
+		carS.setStatus(id.intValue(), req);
 		r.setMsg(msgS.get("rest_updated"));
 		return ResponseEntity.ok(r);
 	}
@@ -84,9 +85,9 @@ public class CarelloController {
 	@PatchMapping("/user/unlock")
 	public ResponseEntity<ResponseDTO> unlock(
 			@AuthenticationPrincipal(expression = "claims['userId']") Long id,
-			@RequestParam Boolean detailsDelete) throws Exception {
+			@RequestBody(required = true)  LockReq req) throws Exception {
 		ResponseDTO r = new ResponseDTO();
-		carS.unlock(id.intValue(), detailsDelete);
+		carS.unlock(id.intValue(), req);
 		r.setMsg(msgS.get("rest_updated"));
 		return ResponseEntity.ok(r);
 	}
